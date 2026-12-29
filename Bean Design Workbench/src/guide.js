@@ -218,6 +218,12 @@
   input:'M4 16L16 4l4 4L8 20H4zM13 7l4 4',
   check:'M4 12l5 5L20 6'}
  const art=k=>'<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="'+(symbols[k]||symbols.click)+'"/></svg>'
+ // Robot forms are not saved until submitted.
+ const unsaved=()=>{
+  const form=q('.rg-form')
+  return form&&(form.querySelector('.rg-editor:not([hidden])')||[...form.querySelectorAll('input,textarea')].some(el=>el.value!==el.defaultValue))
+ }
+ const leaves=page=>['models','project-info','edit','add','new','rosters','run'].includes(page)?current()!==page:document.body.dataset.page!==page||page==='projects'&&location.hash.startsWith('#projects/')
  function routeTo(page){
   if(['models','project-info','edit','add'].includes(page)){
    if(current()!==page){
@@ -231,6 +237,7 @@
   else if(document.body.dataset.page!==page||page==='projects'&&location.hash.startsWith('#projects/'))tab(page)
  }
  function show(i){
+  if(leaves(steps[i][0])&&unsaved()&&!confirm('Leave this page? Unsaved robot details will be lost.'))return
   clean();clean=()=>{}
   if(dlg.open&&!tour)dlg.close()
   step=i
@@ -395,7 +402,12 @@
  }
  dlg.oncancel=e=>{e.preventDefault();hide()}
  document.addEventListener('keydown',e=>{
-  if(dlg.open){if(!tour||dlg.contains(e.target))e.stopImmediatePropagation();if(e.key==='Escape'){e.preventDefault();hide()}return}
+  if(dlg.open){
+   if(q('dialog[open]:not(#bean-learn)'))return
+   if(tour&&(e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();e.stopImmediatePropagation();Workbench.search();return}
+   if(!tour||dlg.contains(e.target))e.stopImmediatePropagation();if(e.key==='Escape'){e.preventDefault();hide()}
+   return
+  }
   if(e.key==='?'&&!e.ctrlKey&&!e.metaKey&&!e.target.closest('input,textarea,select,[contenteditable]')&&!document.querySelector('dialog[open]')){e.preventDefault();help()}
  },true)
  Workbench.help=launch.onclick=()=>{if(document.body.classList.contains('menu-open'))Workbench.menu();help()}

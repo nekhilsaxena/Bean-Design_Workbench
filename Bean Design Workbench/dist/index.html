@@ -46,7 +46,7 @@ try{document.documentElement.dataset.theme=localStorage.getItem('bean.theme.v2')
 
 <script src="assets/fflate-c3b34f2e9f5e.js"></script>
 <script>
-const beanFiles={"assembly":"assets/dumper-f-f629f1df82ef.zip","local-python":"assets/local-python-81d219b35693.zip","local-pdf":"assets/local-pdf-2e4d829c6b54.zip","local-worker":"assets/local-worker-95f31386f850.js","licenses":"assets/licenses-a575cececc99.txt","corpus":"assets/research-5f98c20a3a68.zip","database":"assets/library-68cdc0ae9cfb.bin","fflate":"assets/fflate-c3b34f2e9f5e.js","vault":"vault-eb56fde7f9da.zip","agentMap":"agent-map-be4955933053.md","study":"experiments-cf0ae79ca079.js","examples":"studies-5a0cb8345eee.gz"};
+const beanFiles={"assembly":"assets/dumper-f-f629f1df82ef.zip","local-python":"assets/local-python-81d219b35693.zip","local-pdf":"assets/local-pdf-2e4d829c6b54.zip","local-worker":"assets/local-worker-95f31386f850.js","licenses":"assets/licenses-a575cececc99.txt","corpus":"assets/research-5f98c20a3a68.zip","database":"assets/library-68cdc0ae9cfb.bin","fflate":"assets/fflate-c3b34f2e9f5e.js","vault":"vault-eb56fde7f9da.zip","agentMap":"agent-map-be4955933053.md","study":"experiments-cf0ae79ca079.js","examples":"studies-5ac20825b0bf.gz"};
 window.__beanAppReady=(async()=>{
  try{
   // The public bundle carries only source links. Load optional local CAD metadata in parallel.
@@ -60,7 +60,7 @@ window.__beanAppReady=(async()=>{
   window.GEOMETRY_ASSETS=await localCAD;
   await new Promise((resolve,reject)=>{
    const s=document.createElement('script');
-   s.src="studio-23cd5ba0dc22.js";s.onload=()=>document.body.dataset.page?resolve():reject(Error("Workbench startup failed."));s.onerror=()=>reject(Error('Could not load Studio.'));
+   s.src="studio-3d3e07cd256b.js";s.onload=()=>document.body.dataset.page?resolve():reject(Error("Workbench startup failed."));s.onerror=()=>reject(Error('Could not load Studio.'));
    document.body.append(s)
   });
  }catch(e){
@@ -430,6 +430,12 @@ html body #bean-learn.learn-welcome footer{border-top:1px solid var(--line);gap:
   input:'M4 16L16 4l4 4L8 20H4zM13 7l4 4',
   check:'M4 12l5 5L20 6'}
  const art=k=>'<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="'+(symbols[k]||symbols.click)+'"/></svg>'
+ // Robot forms are not saved until submitted.
+ const unsaved=()=>{
+  const form=q('.rg-form')
+  return form&&(form.querySelector('.rg-editor:not([hidden])')||[...form.querySelectorAll('input,textarea')].some(el=>el.value!==el.defaultValue))
+ }
+ const leaves=page=>['models','project-info','edit','add','new','rosters','run'].includes(page)?current()!==page:document.body.dataset.page!==page||page==='projects'&&location.hash.startsWith('#projects/')
  function routeTo(page){
   if(['models','project-info','edit','add'].includes(page)){
    if(current()!==page){
@@ -443,6 +449,7 @@ html body #bean-learn.learn-welcome footer{border-top:1px solid var(--line);gap:
   else if(document.body.dataset.page!==page||page==='projects'&&location.hash.startsWith('#projects/'))tab(page)
  }
  function show(i){
+  if(leaves(steps[i][0])&&unsaved()&&!confirm('Leave this page? Unsaved robot details will be lost.'))return
   clean();clean=()=>{}
   if(dlg.open&&!tour)dlg.close()
   step=i
@@ -607,7 +614,12 @@ html body #bean-learn.learn-welcome footer{border-top:1px solid var(--line);gap:
  }
  dlg.oncancel=e=>{e.preventDefault();hide()}
  document.addEventListener('keydown',e=>{
-  if(dlg.open){if(!tour||dlg.contains(e.target))e.stopImmediatePropagation();if(e.key==='Escape'){e.preventDefault();hide()}return}
+  if(dlg.open){
+   if(q('dialog[open]:not(#bean-learn)'))return
+   if(tour&&(e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();e.stopImmediatePropagation();Workbench.search();return}
+   if(!tour||dlg.contains(e.target))e.stopImmediatePropagation();if(e.key==='Escape'){e.preventDefault();hide()}
+   return
+  }
   if(e.key==='?'&&!e.ctrlKey&&!e.metaKey&&!e.target.closest('input,textarea,select,[contenteditable]')&&!document.querySelector('dialog[open]')){e.preventDefault();help()}
  },true)
  Workbench.help=launch.onclick=()=>{if(document.body.classList.contains('menu-open'))Workbench.menu();help()}
